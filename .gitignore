@@ -1,0 +1,10 @@
+work/
+.venv/
+__pycache__/
+*.pyc
+*.zip
+.ruff_cache/
+Newsreader-Math.tmp
+/trial-*.pdf
+/trial-*.log
+/trial-*.aux

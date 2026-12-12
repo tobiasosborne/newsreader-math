@@ -1,0 +1,21 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=149mm,paperheight=80mm,margin=15mm]{geometry}
+\usepackage{newsreader-math}
+% Compile from the kit root using LuaLaTeX or XeLaTeX.
+\setmainfont{NewsreaderProof-Regular.ttf}[Path=text/,ItalicFont=NewsreaderProof-Italic.ttf]
+\setmathfont{NewsreaderMath-Regular.otf}[Path=fonts/,SizeFeatures={
+  {Size={-9},Font=NewsreaderMathCaption-Regular.otf},
+  {Size={9-20},Font=NewsreaderMath-Regular.otf},
+  {Size={20-},Font=NewsreaderMathDisplay-Regular.otf}}]
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\fontsize{22}{26}\selectfont The shape of \(\Gamma(z)\)\par}\medskip
+For \(\Re(z)>0\), the integral converges at both ends.
+Integration by parts gives the recurrence on the right.
+\[
+  \Gamma(z)=\int_0^\infty t^{z-1}e^{-t}\,\mathrm{d}t,\qquad
+  \Gamma(z+1)=z\Gamma(z).
+\]
+{\footnotesize Since \(\Gamma(1)=1\), we obtain \(\Gamma(n+1)=n!\) for every integer \(n\ge0\).}
+\end{document}

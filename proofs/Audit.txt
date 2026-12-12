@@ -1,0 +1,67 @@
+Newsreader Math 1.000 / Text
+SHA-256  bcc18d782b3fe59e111fc9ef352855b6c9eed2784ef2ec0667d4384451c57bef
+OpenType Sanitizer passed and retained MATH.
+6,910 glyphs. 4,098 standard code points and 23 private AMS slots.
+All 2,437 distinct unicode-math-table.tex code points have ink.
+120 vertical constructions, including 33 assemblies. Variant order and connector lengths passed.
+65 horizontal constructions, including 46 assemblies. Variant order and connector lengths passed.
+HarfBuzz selected two script levels, dotless letters, roundhand, slashed zero, wide returns, upright integrals and flat accents.
+Newsreader Math 1.000 / Caption
+SHA-256  3633d5dcf09ee8dbe9b6923e778f7cdbfa73392a57a2de25b3e316d8bc0d1740
+OpenType Sanitizer passed and retained MATH.
+6,910 glyphs. 4,098 standard code points and 23 private AMS slots.
+All 2,437 distinct unicode-math-table.tex code points have ink.
+120 vertical constructions, including 33 assemblies. Variant order and connector lengths passed.
+65 horizontal constructions, including 46 assemblies. Variant order and connector lengths passed.
+HarfBuzz selected two script levels, dotless letters, roundhand, slashed zero, wide returns, upright integrals and flat accents.
+Newsreader Math 1.000 / Display
+SHA-256  5ade7c5c7cebcca8043e3c4b66f4c047522882ac36d6f524a8fb45897913604e
+OpenType Sanitizer passed and retained MATH.
+6,910 glyphs. 4,098 standard code points and 23 private AMS slots.
+All 2,437 distinct unicode-math-table.tex code points have ink.
+120 vertical constructions, including 33 assemblies. Variant order and connector lengths passed.
+65 horizontal constructions, including 46 assemblies. Variant order and connector lengths passed.
+HarfBuzz selected two script levels, dotless letters, roundhand, slashed zero, wide returns, upright integrals and flat accents.
+The book and all five engine samples embed all three optical cuts and only Newsreader families.
+lualatex passed 204 amssymb declarations and 20 companion commands without fallback.
+xelatex passed 204 amssymb declarations and 20 companion commands without fallback.
+typst 0.15.1 (unknown commit)
+This is LuaHBTeX, Version 1.17.0 (TeX Live 2023/Debian)
+XeTeX 3.141592653-2.6-0.999995 (TeX Live 2023/Debian)
+Compared component and counter counts for 6,910 glyphs in all three cuts. 20 intentional spaces or controls. No contour under 340 square output units.
+Newsreader Math passed ring, arrowhead, radical-index and mirrored fence checks. Largest paired aperture difference across ∮ ∯ ∰ was 0.00%.
+Newsreader Math Caption passed ring, arrowhead, radical-index and mirrored fence checks. Largest paired aperture difference across ∮ ∯ ∰ was 0.00%.
+Newsreader Math Display passed ring, arrowhead, radical-index and mirrored fence checks. Largest paired aperture difference across ∮ ∯ ∰ was 0.00%.
+text passed 2,844 assembly cross sections with a one-unit tolerance on the 2,000-unit grid.
+caption passed 2,844 assembly cross sections with a one-unit tolerance on the 2,000-unit grid.
+display passed 2,844 assembly cross sections with a one-unit tolerance on the 2,000-unit grid.
+Text 702 mathematical Greek outlines preserved their counters and components.
+Text italic f and j tested in both weights at all script levels. Largest sampled departure from the source 0.495 per mille.
+Text all 62 incised letters and figures, including scripts. Narrowest sampled wall 26.19 per mille.
+Text
+14,161 sampled pairs in italic. Narrowest horizontal gap 26 per mille at 𝑓𝑉.
+14,161 sampled pairs in bold italic. Narrowest horizontal gap 28 per mille at 𝒇𝑽.
+14,161 sampled pairs in upright. Narrowest horizontal gap 35 per mille at AJ.
+Newsreader Math 1064 Typst superscripts with a minimum sampled horizontal gap of 23 per mille at 𝑄^𝑓
+Newsreader Math 1064 Typst subscripts with a minimum sampled horizontal gap of 29 per mille at 𝑢_𝑇
+Caption 702 mathematical Greek outlines preserved their counters and components.
+Caption italic f and j tested in both weights at all script levels. Largest sampled departure from the source 0.495 per mille.
+Caption all 62 incised letters and figures, including scripts. Narrowest sampled wall 27.52 per mille.
+Caption
+14,161 sampled pairs in italic. Narrowest horizontal gap 26 per mille at (𝑗.
+14,161 sampled pairs in bold italic. Narrowest horizontal gap 28 per mille at [𝒋.
+14,161 sampled pairs in upright. Narrowest horizontal gap 35 per mille at AJ.
+Newsreader Math Caption 1064 Typst superscripts with a minimum sampled horizontal gap of 20 per mille at 𝑄^𝑓
+Newsreader Math Caption 1064 Typst subscripts with a minimum sampled horizontal gap of 26 per mille at 𝑙_𝑇
+Display 702 mathematical Greek outlines preserved their counters and components.
+Display italic f and j tested in both weights at all script levels. Largest sampled departure from the source 0.519 per mille.
+Display all 62 incised letters and figures, including scripts. Narrowest sampled wall 24.88 per mille.
+Display
+14,161 sampled pairs in italic. Narrowest horizontal gap 24 per mille at 𝑓𝑉.
+14,161 sampled pairs in bold italic. Narrowest horizontal gap 28 per mille at 𝒇𝑽.
+14,161 sampled pairs in upright. Narrowest horizontal gap 34 per mille at AJ.
+Newsreader Math Display 1064 Typst superscripts with a minimum sampled horizontal gap of 27 per mille at 𝑄^𝐴
+Newsreader Math Display 1064 Typst subscripts with a minimum sampled horizontal gap of 27 per mille at 𝑢_𝑇
+FontForge validated every outline in NewsreaderMath-Regular.otf.
+FontForge validated every outline in NewsreaderMathCaption-Regular.otf.
+FontForge validated every outline in NewsreaderMathDisplay-Regular.otf.

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outline microscope</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color-scheme:light dark;color:var(--foreground,CanvasText);font:13px var(--font-sans,system-ui)}
+main{margin:auto;max-width:1072px;padding-block:10px}
+nav,.info,.tracks,.details,.rail{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav{margin-bottom:10px}
+button,input,select{font:inherit;color:inherit;background:transparent;min-height:32px;padding:5px 9px;border-radius:var(--radius,7px);border:1px solid var(--border,ButtonBorder);max-width:100%}
+button,select{cursor:pointer}
+button[aria-pressed=true],button:hover{background:var(--secondary,ButtonFace);box-shadow:inset 0 -2px 0 var(--chart-1,Highlight)}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--ring,Highlight)}
+input{width:205px;flex:1}
+#variants{max-width:210px}
+#window{position:relative;overflow:hidden;border:1px solid var(--border,ButtonBorder);border-radius:var(--radius,8px)}
+#screen{display:block;width:100%;aspect-ratio:1.75;touch-action:none;cursor:grab}
+#readout{position:absolute;top:10px;left:13px;pointer-events:none;color:var(--muted-foreground,GrayText);font:11px var(--font-mono,monospace)}
+#size{margin-left:auto;font:11px var(--font-mono,monospace)}
+#name{font-weight:600;overflow-wrap:anywhere}
+.info{margin-block:9px;min-height:22px}
+.details{color:var(--muted-foreground,GrayText);font:11px var(--font-mono,monospace);gap:6px 15px;margin-top:8px}
+.rail{margin-top:11px;gap:3px;flex-wrap:nowrap;overflow-x:auto;padding-block:3px 6px}
+.rail button{display:inline-flex;flex:none;padding:3px;align-items:center;justify-content:center;height:39px;width:38px;border-color:transparent}
+.rail svg{width:30px;height:29px;overflow:visible}
+#searchlist{display:flex;flex-flow:row wrap;gap:5px;max-height:141px;overflow:auto}
+#searchlist button{font:12px var(--font-mono,monospace);text-align:left}
+#searchlist:not(:empty){padding:0 0 10px}
+.tracks{margin-top:10px;gap:6px}
+.note{font-size:12px;color:var(--muted-foreground,GrayText);margin-top:7px}
+#label{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:550px){#screen{aspect-ratio:1.16}nav input{min-width:132px}#variants{max-width:130px}button,input,select{font-size:12px;padding:4px 6px;min-height:31px}.tracks{gap:4px}.note{font-size:11px}}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:5px}
+#tiles svg{display:block;width:100%;height:62px}
+#tiles button{font:10px var(--font-mono,monospace);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tiles button:hover{color:var(--primary,CanvasText)}
+#sheetinfo{font-size:12px;min-width:9em}
+</style>
+<main>
+<nav>
+<select id="master" aria-label="Optical size">
+<option value="Caption-Microscope.html">Caption · 7 pt</option>
+<option value="Microscope.html">Text · 11 pt</option>
+<option value="Display-Microscope.html">Display · 34 pt</option>
+</select>
+<button id="grid" aria-pressed="false">All glyphs</button>
+<button id="back" aria-label="Previous glyph">‹</button><button id="next" aria-label="Next glyph">›</button>
+<input id="search" type="search" autocomplete="off" placeholder="Glyph, U+211D, GID or name" aria-label="Find a glyph">
+<select id="variants" aria-label="Other sizes, scripts and parts"></select>
+</nav>
+<div id="searchlist"></div>
+<section id="sheets" hidden>
+<nav><button id="prevsheet">‹ Previous</button><span id="sheetinfo"></span><button id="nextsheet">Next ›</button><input id="filter" type="search" placeholder="Filter by name or source" aria-label="Filter by name or source"></nav>
+<div id="tiles"></div>
+</section>
+<section id="single">
+<div id="window"><canvas id="screen" tabindex="0" aria-label="Magnified font outline"></canvas><div id="readout"></div></div>
+<div class="tracks">
+<button id="guides" aria-pressed="true">Guides</button><button id="points" aria-pressed="false">Nodes</button><button id="fill" aria-pressed="true">Fill</button><button id="rule" aria-pressed="false">Ruler</button>
+<span id="size"></span>
+<button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="fit">Fit</button>
+</div>
+<div class="info"><span id="name"></span><span id="label"></span></div>
+<div class="details" id="metrics"></div>
+<div id="rail" class="rail" aria-label="Favourite shapes"></div>
+<div class="note" id="hint">Drag to pan. With Ruler on, drag between points to measure in font units. Double-click to fit.</div>
+</section></main>
+<script type="application/json" id="data">%%FONT%%</script>
+<script>
+const $=s=>document.getElementById(s);
+const D=JSON.parse($('data').textContent), names=Object.keys(D.g), glyphs=D.g;
+let n=D.short[0], zoom=1, off=[0,0], drag, measure, mx, my, scale, wi, he;
+const cv=$('screen'),ctx=cv.getContext('2d'), state={guides:true,fill:true,points:false,rule:false};
+const color=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim()||fallback;
+function path(g){let s='',prev=0;for(let a of g[8]){s+=(!a.length?'Z':a.length===6?'C':prev?'L':'M')+a.join(' ');prev=a.length;}return s}
+function code(g){return g[1]?'U+'+g[1].codePointAt(0).toString(16).toUpperCase().padStart(4,'0'):''}
+function plot(){
+ const g=glyphs[n],box=g[7],dpr=window.devicePixelRatio||1;
+ const r=cv.getBoundingClientRect();wi=r.width;he=r.height;
+ cv.width=Math.round(wi*dpr);cv.height=Math.round(he*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const left=Math.min(box[0],0),right=Math.max(box[2],g[3]),bottom=Math.min(box[1],-110),top=Math.max(box[3],D.cap+55);
+ scale=zoom*Math.min((wi-68)/(right-left||1),(he-66)/(top-bottom||1));
+ mx=wi/2-(left+right)*scale/2+off[0];my=he/2+(top+bottom)*scale/2+off[1];
+ const X=x=>mx+x*scale,Y=y=>my-y*scale;
+ const dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+ const fg=getComputedStyle(document.body).color;
+ const c1=color('chart-1',dark?'#74c7ff':'#247eaf'),c2=color('chart-2',dark?'#f8b86b':'#b65622');
+ function line(ax,ay,bx,by,col,alpha=.52,dash=false){
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.globalAlpha=alpha;ctx.setLineDash(dash?[3,4]:[]);
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
+ }
+ function node(x,y,control){
+  ctx.fillStyle=control?c2:c1;ctx.beginPath();
+  if(control)ctx.arc(x,y,2,0,Math.PI*2);else ctx.rect(x-2.2,y-2.2,4.4,4.4);ctx.fill()
+ }
+ if(state.guides){
+  ctx.font='10px ui-monospace,monospace';
+  for(let [y,name] of [[0,'base'],[D.axis,'axis'],[D.xh,'x'],[D.cap,'cap']]){
+    line(0,Y(y),wi,Y(y),y===D.axis?c2:fg,y===D.axis?.52:.16,y!==0);
+    ctx.fillStyle=fg;ctx.globalAlpha=.6;ctx.fillText(name,8,Y(y)-4);ctx.globalAlpha=1;
+  }
+  for(let x of [0,g[3]])line(X(x),23,X(x),he,c1,.5);
+  if(g[4])line(X(g[3]+g[4]),23,X(g[3]+g[4]),he,c2,.8,true);
+  if(g[5]!=null)line(X(g[5]),Y(box[3])-22,X(g[5]),Y(box[3])+3,c2,.94);
+ }
+ ctx.save();ctx.translate(mx,my);ctx.scale(scale,-scale);
+ let p=new Path2D(path(g));ctx.fillStyle=fg;
+ if(state.fill){ctx.globalAlpha=state.points?.16:1;ctx.fill(p)}
+ if(state.points||!state.fill){ctx.globalAlpha=1;ctx.strokeStyle=fg;ctx.lineWidth=1.15/scale;ctx.stroke(p)}
+ ctx.restore();
+ if(state.points){
+  let x=0,y=0;
+  for(let a of g[8]){
+   if(!a.length)continue;
+   if(a.length===6){
+    line(x,y,X(a[0]),Y(a[1]),c2,.68);line(X(a[4]),Y(a[5]),X(a[2]),Y(a[3]),c2,.68);
+    node(X(a[0]),Y(a[1]),1);node(X(a[2]),Y(a[3]),1);
+   }
+   x=X(a.at(-2));y=Y(a.at(-1));node(x,y,0);
+  }
+ }
+ $('size').textContent=zoom.toFixed(1)+'×';
+ $('readout').textContent=D.family+'   /   '+D.upm+' UPM';
+ if(measure){
+  let [[x,y],[a,b]]=measure;line(X(x),Y(y),X(a),Y(b),c2,1);node(X(x),Y(y),1);node(X(a),Y(b),1);
+  let length=Math.hypot(x-a,y-b);
+  $('readout').textContent=length.toFixed(1)+' units  ·  '+(length/D.upm).toFixed(4)+' em';
+ }
+}
+let sheet=0,selection=names;
+const pageSize=48;
+function drawSheet(){
+ const first=sheet*pageSize, last=Math.min(first+pageSize,selection.length);
+ $('prevsheet').disabled=sheet===0;
+ $('nextsheet').disabled=last>=selection.length;
+ $('sheetinfo').textContent=last?(first+1)+'–'+last+' of '+selection.length:'No matches';
+ $('tiles').replaceChildren();
+ for(const key of selection.slice(first,last)){
+   const g=glyphs[key],q=g[7],b=document.createElement('button');
+   const side=Math.max(q[2]-q[0],q[3]-q[1],1460)*1.21;
+   b.title=key+'  '+g[2]+'  '+g[6];b.setAttribute('aria-pressed',String(n===key));
+   b.innerHTML='<svg viewBox="'+[(q[0]+q[2]-side)/2,(-q[1]-q[3]-side)/2,side,side].join(' ')+'"><path fill="currentColor" transform="scale(1 -1)" d="'+path(g)+'"/></svg>';
+   b.append(document.createTextNode(code(g)||'GID '+g[0]));
+   b.onclick=()=>pick(key);$('tiles').append(b);
+ }
+}
+function gridMode(on){
+ $('grid').setAttribute('aria-pressed',String(on));
+ $('grid').textContent=on?'Inspect':'All glyphs';
+ $('sheets').hidden=!on;$('single').hidden=on;
+ if(on)drawSheet();
+}
+$('grid').onclick=()=>{
+ const index=selection.indexOf(n);
+ if(index>=0)sheet=Math.floor(index/pageSize);
+ gridMode($('sheets').hidden);
+};
+$('prevsheet').onclick=()=>{sheet--;drawSheet()};
+$('nextsheet').onclick=()=>{sheet++;drawSheet()};
+$('filter').oninput=e=>{
+ const query=e.target.value.toLowerCase().trim();
+ selection=names.filter(k=>[k,...glyphs[k].slice(0,3),code(glyphs[k]),glyphs[k][6]].join(' ').toLowerCase().includes(query));
+ sheet=0;drawSheet();
+};
+function pick(key){
+ gridMode(false);
+ n=key;let g=glyphs[n];$('variants').replaceChildren(new Option('Other forms ('+g[9].length+')',''));
+ for (let [text,k]of g[9])$('variants').add(new Option(text+'  ·  '+k,k));
+ $('variants').disabled=!g[9].length;
+ $('name').textContent=n; $('label').textContent=[code(g),g[2]].filter(Boolean).join('   ');
+ $('metrics').replaceChildren();
+ for(let text of ['GID '+g[0],'advance '+g[3],'italic correction '+g[4],'accent '+(g[5]??'auto'),g[6]]){
+   let span=document.createElement('span');span.textContent=text;$('metrics').append(span)
+ }
+ $('search').value='';$('searchlist').replaceChildren();
+ for(let el of $('rail').children)el.setAttribute('aria-pressed',el.dataset.name===n?'true':'false');
+ reset();
+}
+function reset(){zoom=1;off=[0,0];measure=null;plot()}
+function step(dir){pick(names[(names.indexOf(n)+dir+names.length)%names.length])}
+function magnify(k,x=wi/2,y=he/2){
+ const z=Math.max(1,Math.min(32,zoom*k));let r=z/zoom;
+ off=[off[0]*r+(1-r)*(x-wi/2),off[1]*r+(1-r)*(y-he/2)];
+ zoom=z;if(zoom===1)off=[0,0];plot();
+}
+$('variants').onchange=e=>{if(e.target.value)pick(e.target.value)};
+$('search').oninput=e=>{
+ const raw=e.target.value.trim(),s=raw.toLowerCase(),panel=$('searchlist');
+ panel.replaceChildren();if(!s)return;
+ let exact=[],matches=[];
+ for(let key of names){
+  let g=glyphs[key];
+  if(g[1]===raw||key===raw||code(g).toLowerCase()===s||String(g[0])===s.replace(/^gid\s*/,''))exact.push(key);
+  else if(matches.length<30&&(g[2].toLowerCase().includes(s)||key.toLowerCase().includes(s)||code(g).toLowerCase().slice(2)===s))matches.push(key);
+ }
+ for(let key of exact.concat(matches).slice(0,28)){
+    let btn=document.createElement('button');btn.textContent=(glyphs[key][1]||'')+' '+key;btn.onclick=()=>pick(key);panel.append(btn)
+ }
+ if(!panel.children.length)panel.textContent='No matching drawing';
+}
+$('search').onkeydown=e=>{if(e.key==='Enter')$('searchlist').querySelector('button')?.click();if(e.key==='Escape'){e.target.value='';$('searchlist').replaceChildren()}};
+$('next').onclick=()=>step(1);$('back').onclick=()=>step(-1);
+$('less').onclick=()=>magnify(.5);$('more').onclick=()=>magnify(2);$('fit').onclick=reset;
+for(let key of Object.keys(state))$(key).onclick=()=>{state[key]=!state[key];$(key).setAttribute('aria-pressed',state[key]);cv.style.cursor=state.rule?'crosshair':'grab';if(!state.rule)measure=null;plot()};
+function cursor(e){const b=cv.getBoundingClientRect();return [(e.clientX-b.left-mx)/scale,(my-e.clientY+b.top)/scale]}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...off];if(state.rule)measure=[cursor(e),cursor(e)];plot()};
+cv.onpointermove=e=>{if(!drag)return;if(state.rule)measure[1]=cursor(e);else off=[drag[2]+e.clientX-drag[0],drag[3]+e.clientY-drag[1]];plot()};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>drag=null;
+cv.ondblclick=reset;cv.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=cv.getBoundingClientRect();magnify(Math.exp(-e.deltaY*.005),e.clientX-r.left,e.clientY-r.top)};
+cv.onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')reset();if(e.key==='+')magnify(2);if(e.key==='-')magnify(.5)};
+for(let key of D.short){
+ let b=document.createElement('button'),g=glyphs[key],q=g[7],w=q[2]-q[0],h=q[3]-q[1],s=Math.max(w,h,950)*1.12;
+ b.title=b.ariaLabel=key;b.dataset.name=key;b.onclick=()=>pick(key);
+ b.innerHTML='<svg viewBox="'+[(q[2]+q[0]-s)/2,(-q[1]-q[3]-s)/2,s,s].join(' ')+'"><path fill="currentColor" transform="scale(1 -1)" d="'+path(g)+'"/></svg>';
+ $('rail').append(b)
+}
+const master=$("master");
+master.selectedIndex=D.family.endsWith(" Caption")?0:D.family.endsWith(" Display")?2:1;
+master.onchange=()=>{location.href=master.value+"#gid="+glyphs[n][0]};
+const initial=new URLSearchParams(location.hash.slice(1)).get("gid");
+if(initial!==null && names[Number(initial)])n=names[Number(initial)];
+pick(n);new ResizeObserver(plot).observe(cv);
+</script>
+</html>

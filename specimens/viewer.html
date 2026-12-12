@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsreader Math · Proofs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px var(--font-sans,system-ui);color:var(--foreground,CanvasText);color-scheme:light dark}
+main{max-width:1000px;margin:auto}
+#proof{margin:0;display:block;width:100%;position:relative;overflow:hidden;border-radius:var(--radius,8px);cursor:zoom-in;touch-action:pan-y;aspect-ratio:520 / 296}
+#proof svg{width:100%;display:block;height:auto;pointer-events:none}
+#proof[data-zoom="on"]{cursor:zoom-out;touch-action:none}
+#proof:focus-visible,button:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:2px}
+nav{display:flex;align-items:center;gap:4px;padding-top:10px;flex-wrap:wrap}
+button{color:inherit;background:transparent;border:1px solid transparent;border-radius:var(--radius,8px);font:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:7px 10px}
+button:hover{background:var(--secondary,ButtonFace)}
+button[aria-pressed=true]{background:var(--secondary,ButtonFace);border-color:var(--border,ButtonBorder)}
+#zoom{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:520px){button{font-size:11px;padding:7px 5px} nav{gap:1px}}
+</style>
+<main>
+<div id="proof" tabindex="0" role="button" aria-label="Magnify this typeset proof. Use a pointer or the arrow keys to move around." data-zoom="off"></div>
+<nav aria-label="Choose a sheet">
+<button data-page="0" aria-pressed="true">Greek</button>
+<button data-page="1" aria-pressed="false">Equations</button>
+<button data-page="2" aria-pressed="false">Sizes</button>
+<button data-page="3" aria-pressed="false">Double-struck</button>
+<button id="zoom" aria-pressed="false">Zoom 4×</button>
+</nav>
+</main>
+<!--PAGES-->
+<script>
+const proof=document.getElementById('proof'), zoom=document.getElementById('zoom');
+let mag=1,x=260,y=148,svg;
+function view(){
+ const w=520/mag, h=296/mag;
+ svg.setAttribute('viewBox',[Math.max(0,Math.min(x-w/2,520-w)),Math.max(0,Math.min(y-h/2,296-h)),w,h].join(' '));
+ proof.dataset.zoom=mag===1?'off':'on';
+ zoom.textContent=mag===1?'Zoom 4×':'Reset';
+ zoom.setAttribute('aria-pressed',String(mag!==1));
+}
+function pick(n){
+ proof.replaceChildren(document.getElementById('p'+n).content.cloneNode(true));
+ svg=proof.querySelector('svg');
+ document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===String(n))));
+ mag=1;x=260;y=148;view();
+}
+function pointer(e){
+ const r=proof.getBoundingClientRect();
+ x=(e.clientX-r.left)*520/r.width; y=(e.clientY-r.top)*296/r.height;
+}
+function toggle(){mag=mag===1?4:1;view()}
+proof.addEventListener('pointermove',e=>{if(mag>1){pointer(e);view()}});
+proof.addEventListener('click',e=>{pointer(e);toggle()});
+proof.addEventListener('keydown',e=>{
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle();return}
+ if(e.key==='Escape'){mag=1;view();return}
+ if(!e.key.startsWith('Arrow'))return;
+ e.preventDefault();mag=4;
+ x=Math.max(0,Math.min(520,x+(e.key==='ArrowRight'?28:e.key==='ArrowLeft'?-28:0)));
+ y=Math.max(0,Math.min(296,y+(e.key==='ArrowDown'?20:e.key==='ArrowUp'?-20:0)));view();
+});
+zoom.addEventListener('click',toggle);
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.page)));
+pick(0);
+</script>
+</html>

@@ -1,0 +1,104 @@
+% Run from the kit root. All three size ranges use the same character map.
+\documentclass[11pt]{article}
+\usepackage[paperwidth=166mm,paperheight=225mm,hmargin=15mm,vmargin=14mm]{geometry}
+\usepackage{newsreader-math,xcolor,iftex}
+\setmainfont{NewsreaderProof-Regular.ttf}[Path=text/,ItalicFont=NewsreaderProof-Italic.ttf]
+\setmathfont{NewsreaderMath-Regular.otf}[Path=fonts/,SizeFeatures={
+  {Size={-9},Font=NewsreaderMathCaption-Regular.otf},
+  {Size={9-20},Font=NewsreaderMath-Regular.otf},
+  {Size={20-},Font=NewsreaderMathDisplay-Regular.otf}}]
+\definecolor{ox}{HTML}{993D2B}
+\definecolor{ink}{HTML}{1D2727}
+\definecolor{paper}{HTML}{FBF8F0}
+\pagecolor{paper}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\engine}{\ifLuaTeX Lua\LaTeX\else Xe\LaTeX\fi}
+\newcommand{\leaf}[2]{{\color{ox}\small NEWSREADER MATH\hfill #1\hfill\engine\par}
+  \vspace{7pt}{\color{ox}\hrule}\vspace{18pt}
+  {\fontsize{23}{28}\selectfont #2\par}\vspace{15pt}}
+\newcommand{\dd}{\mathop{}\!\symup{d}}
+\newcommand{\note}[1]{\vfill{\color{ox}\hrule}\vspace{7pt}{\footnotesize #1\par}}
+\begin{document}
+\color{ink}
+\leaf{01}{Complex analysis\quad\(\oint_\gamma f(z)\,\dd z\)}
+Take a positively oriented circle \(\gamma\) with centre \(a\) and radius \(r\).
+Suppose \(f\) is holomorphic on an open set containing the closed disc
+\(\{z\in\mathbb C:|z-a|\le r\}\). The Cauchy integral formula and its derivatives give
+\begin{align}
+ f(a)&=\frac{1}{2\pi i}\oint_\gamma\frac{f(z)}{z-a}\dd z,\\
+ f^{(n)}(a)&=\frac{n!}{2\pi i}\oint_\gamma\frac{f(z)}{(z-a)^{n+1}}\dd z.
+\end{align}
+\vfill
+{\color{ox}\itshape A contour family}\par
+\[
+  \oint_\gamma f(z)\dd z \qquad \oiint_S \symbf{F}\cdot\dd\symbf{S}
+  \qquad\iiint_V \nabla\cdot\symbf{F}\dd V
+\]
+\vfill
+{\color{ox}\itshape From the circle to the coefficients}\par\smallskip
+Write \(M(r)=\max_{|z-a|=r}|f(z)|\).
+The length of \(\gamma\) is \(2\pi r\). Taking absolute values in (2) yields
+\[
+  \left|\frac{f^{(n)}(a)}{n!}\right|
+    \le \frac{1}{2\pi}\int_0^{2\pi}\frac{M(r)}{r^{n+1}}r\dd\theta
+    =\frac{M(r)}{r^n}.
+\]
+If \(f\) is entire and bounded then \(M(r)\) stays bounded as \(r\to\infty\).
+Taking \(n=1\) gives \(f'(a)=0\) for every \(a\in\mathbb C\). Thus \(f\) is constant.
+\vfill
+{\color{ox}\itshape Local data}\par
+\[
+  f(z)=\sum_{k=0}^\infty a_k(z-a)^k,
+  \qquad a_k=\frac{f^{(k)}(a)}{k!},
+  \qquad |z-a|<r .
+\]
+\note{For the parametrisation \(z=a+r e^{i\theta}\), the differential is
+\(\dd z=i r e^{i\theta}\dd\theta\), with \(0\leq\theta\leq 2\pi\).}
+\newpage
+\leaf{02}{Greek, scripts and signs\quad\(\alpha\beta\gamma\)}
+\begin{gather*}
+ \alpha\beta\gamma\delta\epsilon\varepsilon\zeta\eta\theta\vartheta\iota\kappa\varkappa\lambda\mu\nu\xi\pi\varpi\rho\varrho\sigma\varsigma\tau\upsilon\phi\varphi\chi\psi\omega\\
+ \Gamma\Delta\Theta\Lambda\Xi\Pi\Sigma\Upsilon\Phi\Psi\Omega
+ \quad\symbf{\alpha\beta\gamma\delta\theta\xi\phi\chi\psi\omega}
+ \quad \symbfit{\Gamma\Delta\Theta\Xi\Phi\Omega}\\
+ A_i^j\quad Q^f_j\quad T_{ij}^{k\ell}\quad f_j(x)\quad \hat f(\xi)\quad
+ \vec v\quad\ddot q\quad\widehat{XYZ}\quad \widetilde{\alpha+\beta}
+\end{gather*}
+\vfill
+{\color{ox}\itshape A test of extensions}\par
+\[
+ \sqrt{1+\frac{1}{1+x^2}}\quad
+ \sqrt[3]{x^2+y^2}\quad
+ \left\{\begin{matrix} a & b\\ c&d\\ e&f\end{matrix}\right\}\quad
+ \underbrace{V\otimes\cdots\otimes V}_{n\text{ factors}}
+\]
+\[
+ \begin{pmatrix}1&0\\0&-1\end{pmatrix}
+ \begin{pmatrix}0&1\\1&0\end{pmatrix}
+ = \begin{pmatrix}0&1\\-1&0\end{pmatrix}
+ \quad\quad\sum_{k=1}^n k=\frac{n(n+1)}2
+\]
+\vfill
+{\color{ox}\itshape Relations, alphabets and AMS commands}\par
+\begin{gather*}
+ \mathbb{B D H M Q R Z}\quad\mathcal{A B C}\quad \mathfrak{g}\subseteq\mathfrak{h}
+ \quad\bigoplus_{j=1}^n V_j \\
+ \nleqslant\quad\ngeqq\quad\varsubsetneq\quad\nsubseteqq\quad\shortparallel
+ \quad\circledS\quad\blacklozenge\quad\rightsquigarrow\quad\dashrightarrow
+\end{gather*}
+\vfill
+{\color{ox}\itshape A nested delimiter}\par
+\[
+  \left\{\left.\frac{p}{q}\;\right|\;
+  \begin{aligned}
+    &p\in\mathbb Z,\\
+    &q\in\mathbb N,\\
+    &q>0,\\
+    &\gcd(p,q)=1
+  \end{aligned}
+  \right\}=\mathbb Q.
+\]
+\note{The inner and outer scripts in \(x^{\alpha_{j_k}}\), \(\Omega_{\beta_i}\)
+and \(\Phi^{n+1}_{k_j}\) test the smallest Greek forms.}
+\end{document}
