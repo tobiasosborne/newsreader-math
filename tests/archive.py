@@ -46,7 +46,18 @@ for directory, extensions in {
     for ext in extensions:
         files.extend(sorted(Path(directory).glob("*." + ext)))
 files.append(Path("proofs/Newsreader-Math.png"))
-assert Path("LICENSE").read_bytes() == Path("licences/OFL.txt").read_bytes()
+
+def ofl_terms(path):
+    # The GitHub template spells out AND in the heading. The bundled
+    # foundry notices use an ampersand and retain their original credits.
+    text = Path(path).read_text()
+    assert "SIL OPEN FONT LICENSE Version 1.1" in text
+    terms = text.split("PREAMBLE", 1)[1]
+    return terms.replace("PERMISSION & CONDITIONS", "PERMISSION AND CONDITIONS").split()
+
+
+assert ofl_terms("LICENSE") == ofl_terms("licences/OFL.txt")
+
 assert "GNU AFFERO GENERAL PUBLIC LICENSE" in Path("licences/AGPL-3.0.txt").read_text()
 names = {p.as_posix() for p in files}
 assert len(names) == len(files)
